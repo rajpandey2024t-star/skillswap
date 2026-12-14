@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>SkillSwap — Peer-to-Peer Skill Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Sticky Top Bar: Logo, Roll Number, Member Switcher, Live Credit Balance -->
+  <header class="topbar" id="navbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <a href="#marketplace" class="brand" data-nav="marketplace" aria-label="SkillSwap Home">
+          <span class="brand-icon" aria-hidden="true">
+            <i data-lucide="repeat"></i>
+          </span>
+          <span class="brand-text">SkillSwap</span>
+        </a>
+        <span class="roll-badge" id="roll-number-badge" title="Student Roll Number">
+          Roll No: <strong id="student-roll-number">0079</strong>
+        </span>
+      </div>
+
+      <div class="topbar-right" id="nav-controls">
+        <div class="member-switcher-wrap">
+          <label for="member-switcher" class="sr-only">Switch Demo Member</label>
+          <select id="member-switcher" class="member-switcher" aria-label="Demo Member Switcher"></select>
+        </div>
+
+        <div class="balance-pill" title="Live Credit Balance">
+          <i data-lucide="coins"></i>
+          <span id="nav-balance-value">10</span>
+          <span class="balance-unit">credits</span>
+        </div>
+
+        <button type="button" id="reset-demo-btn" class="btn btn-ghost btn-sm" title="Reset Demo Data">
+          <i data-lucide="rotate-ccw"></i>
+          <span class="hide-xs">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Persistent 4-Tab Bar (Desktop sticky below topbar / Mobile fixed bottom bar) -->
+  <nav class="tabbar" id="nav-links" aria-label="Primary sections">
+    <div class="container tabbar-inner">
+      <button type="button" class="nav-link active" data-view="marketplace">
+        <i data-lucide="compass"></i>
+        <span>Marketplace</span>
+      </button>
+      <button type="button" class="nav-link" data-view="wallet">
+        <i data-lucide="wallet"></i>
+        <span>Wallet</span>
+      </button>
+      <button type="button" class="nav-link" data-view="sessions">
+        <i data-lucide="calendar-check"></i>
+        <span>My Sessions</span>
+        <span class="nav-badge" id="nav-sessions-badge">0</span>
+      </button>
+      <button type="button" class="nav-link" data-view="mentor">
+        <i data-lucide="graduation-cap"></i>
+        <span>Mentor Desk</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Global Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="main-content">
+    <!-- Premium SaaS Landing Banner (visible on Marketplace) -->
+    <section class="hero-banner" id="hero-section">
+      <div class="container hero-banner-inner">
+        <div class="hero-copy">
+          <div class="hero-pill-row">
+            <span class="hero-eyebrow-pill">
+              <i data-lucide="sparkles"></i>
+              Time-Banked Peer Learning
+            </span>
+            <span class="hero-roll-chip">
+              <i data-lucide="badge-check"></i>
+              Roll No: <strong>0079</strong>
+            </span>
+          </div>
+          <h1 class="hero-title">Learn Something New. Teach What You Know.</h1>
+          <p class="hero-subtitle">Exchange knowledge, build skills, and grow together. No money required.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="hero-explore-btn">
+              <i data-lucide="compass"></i>
+              <span>Explore Skills</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="hero-mentor-btn">
+              <i data-lucide="plus-circle"></i>
+              <span>Become a Mentor</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-saas-panel" aria-hidden="true">
+          <div class="saas-stat-row">
+            <div class="saas-stat-box">
+              <span class="saas-stat-kicker">Exchange Rate</span>
+              <strong class="saas-stat-val">1 hr = 1 Credit</strong>
+            </div>
+            <div class="saas-stat-box">
+              <span class="saas-stat-kicker">Starter Grant</span>
+              <strong class="saas-stat-val">10 Credits</strong>
+            </div>
+          </div>
+          <div class="saas-mini-steps">
+            <div class="mini-step">
+              <span class="mini-dot primary"></span>
+              <span>Book open peer slots in seconds</span>
+            </div>
+            <div class="mini-step">
+              <span class="mini-dot success"></span>
+              <span>Earn credits when sessions complete</span>
+            </div>
+            <div class="mini-step">
+              <span class="mini-dot warning"></span>
+              <span>Transparent 100% / 50% refund ledger</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MARKETPLACE -->
+    <section class="app-view active" id="view-marketplace" aria-labelledby="marketplace-heading">
+      <div class="container">
+        <div class="view-header">
+          <div>
+            <h2 id="marketplace-heading">Skill Marketplace</h2>
+            <p class="view-sub" id="active-member-meta">Signed in as Aarav Sharma · 10 credits available</p>
+          </div>
+          <div class="results-counter" id="marketplace-count">Showing 14 of 14 offers</div>
+        </div>
+
+        <!-- Scannable Toolbar: Full-width search + side-by-side filters + sort -->
+        <div class="marketplace-toolbar">
+          <div class="search-field">
+            <i data-lucide="search"></i>
+            <input type="text" id="filter-search" placeholder="Search by skill or mentor" aria-label="Search by skill or mentor" />
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="filter-pair">
+              <select id="filter-category" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="Programming">Programming</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Design">Design</option>
+                <option value="Communication">Communication</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Business">Business</option>
+                <option value="Languages">Languages</option>
+              </select>
+
+              <select id="filter-level" aria-label="Filter by level">
+                <option value="all">All Levels</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+
+            <select id="filter-sort" class="sort-select" aria-label="Sort offers">
+              <option value="default">Sort: Featured</option>
+              <option value="cost-asc">Credits low to high</option>
+              <option value="cost-desc">Credits high to low</option>
+              <option value="rating-desc">Rating high to low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="offers-grid" id="marketplace-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WALLET -->
+    <section class="app-view" id="view-wallet" aria-labelledby="wallet-heading" hidden>
+      <div class="container">
+        <div class="view-header">
+          <div>
+            <h2 id="wallet-heading">Credit Wallet</h2>
+            <p class="view-sub">Balance = 10 + all ledger entries</p>
+          </div>
+          <div class="reconciliation-pill" id="reconciliation-status">
+            <i data-lucide="check-circle-2"></i>
+            <span>Ledger Reconciled</span>
+          </div>
+        </div>
+
+        <!-- Top Summary Card -->
+        <div class="wallet-summary-card">
+          <div class="wallet-primary-metric">
+            <span class="wallet-label">Current Balance</span>
+            <div class="wallet-balance-big">
+              <span id="wallet-balance">10</span>
+              <span class="wallet-balance-unit">credits</span>
+            </div>
+            <p class="wallet-formula-line">Balance = 10 + all ledger entries</p>
+          </div>
+
+          <div class="wallet-breakdown">
+            <div class="breakdown-item">
+              <span class="breakdown-label">Starting credits</span>
+              <strong class="breakdown-value">10</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">Net change</span>
+              <strong class="breakdown-value" id="wallet-net-change">0</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">Total earned</span>
+              <strong class="breakdown-value text-success" id="wallet-earned">+0</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">Total spent</span>
+              <strong class="breakdown-value text-error" id="wallet-spent">-0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>Ledger History</h3>
+            <span class="panel-meta" id="ledger-count">0 entries</span>
+          </div>
+          <div id="wallet-ledger-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MY SESSIONS -->
+    <section class="app-view" id="view-sessions" aria-labelledby="sessions-heading" hidden>
+      <div class="container">
+        <div class="view-header">
+          <div>
+            <h2 id="sessions-heading">My Sessions</h2>
+            <p class="view-sub">Manage upcoming bookings, cancellations, and completed session ratings.</p>
+          </div>
+
+          <div class="tab-pills" id="session-status-filters" role="group" aria-label="Filter sessions by status">
+            <button type="button" class="tab-pill active" data-status="all">All</button>
+            <button type="button" class="tab-pill" data-status="Booked">Booked</button>
+            <button type="button" class="tab-pill" data-status="Completed">Completed</button>
+            <button type="button" class="tab-pill" data-status="Cancelled">Cancelled</button>
+          </div>
+        </div>
+
+        <div class="sessions-list" id="my-sessions-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MENTOR DESK -->
+    <section class="app-view" id="view-mentor" aria-labelledby="mentor-heading" hidden>
+      <div class="container">
+        <div class="view-header">
+          <div>
+            <h2 id="mentor-heading">Mentor Desk</h2>
+            <p class="view-sub">Publish skill offers and mark sessions completed once they begin.</p>
+          </div>
+        </div>
+
+        <!-- Section 1: Create Offer Card -->
+        <div class="panel-card mentor-create-card">
+          <div class="panel-header">
+            <h3>Create Offer</h3>
+            <span class="panel-meta">Credits are awarded after session completion</span>
+          </div>
+
+          <form id="create-offer-form" class="offer-form" novalidate>
+            <div class="form-grid-2">
+              <div class="form-group form-span-2">
+                <label for="offer-title">Skill Title <span class="req">*</span></label>
+                <input type="text" id="offer-title" placeholder="e.g., Python Data Structures &amp; Algorithms" maxlength="80" />
+                <span class="field-error" id="err-offer-title" hidden></span>
+              </div>
+
+              <div class="form-group">
+                <label for="offer-category">Category <span class="req">*</span></label>
+                <select id="offer-category">
+                  <option value="">Select category</option>
+                  <option value="Programming">Programming</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Design">Design</option>
+                  <option value="Communication">Communication</option>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Business">Business</option>
+                  <option value="Languages">Languages</option>
+                </select>
+                <span class="field-error" id="err-offer-category" hidden></span>
+              </div>
+
+              <div class="form-group">
+                <label for="offer-level">Level <span class="req">*</span></label>
+                <select id="offer-level">
+                  <option value="">Select level</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+                <span class="field-error" id="err-offer-level" hidden></span>
+              </div>
+
+              <div class="form-group">
+                <label for="offer-duration">Duration <span class="req">*</span></label>
+                <select id="offer-duration">
+                  <option value="30">30 minutes</option>
+                  <option value="60" selected>60 minutes</option>
+                </select>
+                <span class="field-error" id="err-offer-duration" hidden></span>
+              </div>
+
+              <div class="form-group">
+                <label for="offer-cost">Credit Cost (1–5) <span class="req">*</span></label>
+                <input type="number" id="offer-cost" min="1" max="5" step="1" value="2" />
+                <span class="field-error" id="err-offer-cost" hidden></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="offer-slot-input">Time Slots <span class="req">*</span></label>
+              <div class="slot-builder-row">
+                <input type="datetime-local" id="offer-slot-input" />
+                <button type="button" id="add-slot-btn" class="btn btn-ghost">
+                  <i data-lucide="plus"></i>
+                  <span>Add slot</span>
+                </button>
+              </div>
+              <span class="field-error" id="err-offer-slots" hidden></span>
+              <div class="pending-slots-list" id="pending-slots-list"></div>
+            </div>
+
+            <div id="create-offer-error" class="inline-error" role="alert" hidden></div>
+
+            <div class="form-actions-row">
+              <button type="submit" id="publish-offer-btn" class="btn btn-primary" disabled>
+                <i data-lucide="sparkles"></i>
+                <span>Publish Offer</span>
+              </button>
+              <span class="form-submit-hint" id="publish-hint">Add at least one future time slot to publish.</span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Section 2: Your Offers and Bookings -->
+        <div class="mentor-lower-grid">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Bookings</h3>
+              <span class="panel-meta" id="mentor-bookings-count">0 bookings</span>
+            </div>
+            <div id="mentor-bookings-container"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Your Offers</h3>
+              <span class="panel-meta" id="mentor-offers-count">0 offers</span>
+            </div>
+            <div class="mentor-offers-list" id="mentor-offers-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: QA DIAGNOSTICS (accessible via footer utility link) -->
+    <section class="app-view" id="view-qa" aria-labelledby="qa-heading" hidden>
+      <div class="container">
+        <div class="view-header">
+          <div>
+            <h2 id="qa-heading">QA Verification Suite</h2>
+            <p class="view-sub">Runs all 19 business rule assertions in an isolated snapshot without modifying your saved data.</p>
+          </div>
+          <div class="qa-header-actions">
+            <span class="results-counter" id="qa-summary-badge">19 checks ready</span>
+            <button type="button" class="btn btn-primary" id="run-qa-tests-btn">
+              <i data-lucide="play"></i>
+              <span>Run All 19 QA Checks</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card qa-recon-panel">
+          <div class="panel-header">
+            <h3>Live Ledger Reconciliation</h3>
+            <span class="panel-meta">Balance = 10 + sum(memberLedgerEntries)</span>
+          </div>
+          <div class="qa-recon-grid" id="qa-reconciliation-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>19-Point Test Matrix</h3>
+            <span class="panel-meta" id="qa-timing-meta">Runs in isolated snapshot</span>
+          </div>
+          <div class="qa-results-list" id="qa-results-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>SkillSwap</strong> · Roll No: <strong>0079</strong>
+      </div>
+      <div class="footer-meta">
+        <span>Data saved in <code>localStorage</code></span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <button type="button" class="footer-link-btn" id="open-qa-view-btn">QA Verification (19 Checks)</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking Flow Modal -->
+  <div class="modal-backdrop" id="booking-modal" hidden role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow" id="booking-modal-category">Category · Level</span>
+          <h3 id="booking-modal-title">Book Skill Session</h3>
+          <p class="modal-sub" id="booking-modal-mentor">with Mentor · 60 min</p>
+        </div>
+        <button type="button" class="icon-close-btn" id="booking-modal-close" aria-label="Close booking modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Step 1: Slot Selection & Confirmation -->
+      <div id="booking-modal-form-body">
+        <div class="booking-balance-bar">
+          <div>
+            <span class="balance-bar-label">Session cost</span>
+            <strong id="booking-modal-cost">3 credits</strong>
+          </div>
+          <div class="balance-arrow-box">
+            <span class="balance-bar-label">Balance after booking</span>
+            <strong id="booking-modal-balance-preview">10 → 7 credits</strong>
+          </div>
+        </div>
+
+        <div class="booking-slots-section">
+          <p class="slots-group-heading">Select a time slot</p>
+          <div id="booking-modal-slots"></div>
+        </div>
+
+        <div id="booking-modal-error" class="inline-error" role="alert" hidden></div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-ghost" id="booking-modal-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="booking-modal-confirm">Book for 3 credits</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Booking Success State -->
+      <div id="booking-modal-success-body" hidden>
+        <div class="booking-success-box">
+          <div class="success-icon-circle">
+            <i data-lucide="check-circle-2"></i>
+          </div>
+          <p class="success-label">Session Confirmed</p>
+          <div class="success-booking-id" id="booking-success-id">BK-XXXX</div>
+          <p class="success-summary" id="booking-success-summary"></p>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-ghost" id="booking-success-done">Back to Marketplace</button>
+          <button type="button" class="btn btn-primary" id="booking-success-view-sessions">View in My Sessions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal for Reset Demo -->
+  <div class="modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-icon danger">
+        <i data-lucide="alert-triangle"></i>
+      </div>
+      <h3 id="confirm-modal-title">Reset Demo Data?</h3>
+      <p id="confirm-modal-desc">
+        This will restore all four demo members with 10 initial credits each, restore the original offers and slots, and clear all bookings, ratings, and ledger entries.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-proceed-btn">Yes, Reset Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
